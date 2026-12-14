@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Erzincan Ses Ver</title>
 <meta name="claude:search" content="Vatandaşın şehirde gördüğü sorunu konuşarak, yazarak, fotoğraf ya da video ekleyerek bildirdiği mobil uygulama prototipi. Yapay zekâ sorunun türünü, aciliyetini ve ilgili birimi önerir; konum telefondan alınır ya da gerçek sokak haritasında işaretlenir, şehirdeki açık sorunları ünlem işaretleri olarak görür ve kendi bildirimlerinin durumunu takip eder. Akıllı şehir, şikâyet ve ihbar uygulaması, Beyaz Masa benzeri.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ses Ver">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -28,13 +35,15 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid va
 <style>
 header{background:var(--ink);color:var(--bg);padding:14px 16px}
 header .in{max-width:560px;margin:auto;display:flex;align-items:center;gap:10px}
+#install{background:var(--acc);color:#fff;border:0;font-size:14px}
+@media(min-width:1000px){header .in{max-width:1240px}header h1{font-size:26px}}
 header b{width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 24px 'Space Grotesk';flex:none}
 header h1{font-size:22px}
 #conn{font-size:13px;opacity:.8}
 .afetbar{display:none;background:var(--k);color:#fff;padding:10px 16px;font-weight:600;text-align:center}
 body.afet .afetbar{display:block}
 </style>
-<header><div class="in"><b>!</b><div><h1>Erzincan Ses Ver</h1><div id="conn">Bağlanıyor…</div></div></div></header>
+<header><div class="in"><b>!</b><div style="flex:1"><h1>Erzincan Ses Ver</h1><div id="conn">Bağlanıyor…</div></div><button id="install" hidden>Uygulamayı yükle</button></div></header>
 <div class="afetbar">AFET MODU: Enkaz, mahsur, yaralı ve gaz bildirimleri önceliklidir. Hayati tehlikede önce 112'yi ara.</div>
 
 <style>
@@ -80,6 +89,9 @@ textarea{width:100%;min-height:100px;border-radius:14px;border:1.5px solid var(-
 .th .vt{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:12px;padding:1px 6px;border-radius:6px}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .gal img,.gal video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.adrin{width:100%;min-height:64px;resize:none;line-height:1.35;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px;margin-top:4px;color:inherit;font-family:inherit}
+.adrin:focus-visible{outline:3px solid var(--acc);outline-offset:1px}.adrhelp{margin-top:6px}
+.lnk{background:none;border:0;padding:0;min-height:0;color:var(--acc);font-weight:600;font-size:13px;text-decoration:underline;cursor:pointer}
 .note{margin-bottom:10px}.note label{font-weight:600;font-size:15px}.note textarea{min-height:70px;margin-top:4px}
 .adr{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:10px;line-height:1.35}.adr:empty{display:none}
 .locrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 8px;flex-wrap:wrap}.locrow span{flex:1 1 200px}.locrow button{min-height:40px;font-size:14px}
@@ -90,12 +102,32 @@ textarea{width:100%;min-height:100px;border-radius:14px;border:1.5px solid var(-
 .slab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute);margin-top:4px}
 .slab b{color:var(--ink)}
 .sheet{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(532px,calc(100% - 28px));z-index:5;box-shadow:0 10px 40px #0004}
+.sheet{max-height:min(72vh,640px);overflow:auto}
+.cf{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--ok)}.cf.done{border-style:dashed}
+.cf .yes{background:var(--ok);color:#fff;border-color:var(--ok)}.cf .no{border-color:var(--k);color:var(--k)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.gal.g2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;margin-inline-start:4px}
+.mt{margin-top:14px;padding-top:12px;border-top:1.5px solid var(--line)}.mthead{display:flex;align-items:center;gap:10px}.mt .addm{min-height:40px;font-size:15px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:10px 0 4px}.dl dt{color:var(--mute);font-size:14px}.dl dd{margin:0;font-weight:600}
+.nlist p{margin:0 0 8px;padding-left:10px;border-left:3px solid var(--line);font-size:15px}
 nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);z-index:6}
 nav.bot .in{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav.bot a{color:var(--mute);text-decoration:none;text-align:center;padding:12px 4px;font-weight:600;font-size:15px;min-height:56px;display:grid;place-items:center}
 nav.bot a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:90vw;display:none;z-index:9}
+@media(min-width:1000px){
+ .app{max-width:1240px;display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px}
+ #bildir,#bildirimlerim{grid-column:1;grid-row:1}
+ #harita{grid-column:2;grid-row:1;position:sticky;top:12px}
+ #harita[hidden]{display:block}
+ nav.bot{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1.5px solid var(--line)}
+ nav.bot .in{max-width:1240px;grid-template-columns:repeat(2,max-content);gap:8px;padding:0 14px}
+ nav.bot a{padding:12px 18px}#n-harita{display:none}
+ .sheet{left:auto;right:max(24px,calc((100vw - 1240px)/2 + 14px));transform:none;width:min(520px,calc(100vw - 600px));bottom:24px}
+ .toast{bottom:24px}
+}
 </style>
+<nav class="bot"><div class="in"><a href="#bildir" id="n-bildir">Bildir</a><a href="#harita" id="n-harita">Harita</a><a href="#bildirimlerim" id="n-bildirimlerim">Bildirimlerim</a></div></nav>
 <main class="app">
 <section class="view" id="bildir">
   <h2 style="font-size:34px">Sen gör, sen söyle.</h2>
@@ -136,7 +168,6 @@ nav.bot a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--acc
 </section>
 </main>
 <div id="sheet"></div>
-<nav class="bot"><div class="in"><a href="#bildir" id="n-bildir">Bildir</a><a href="#harita" id="n-harita">Harita</a><a href="#bildirimlerim" id="n-bildirimlerim">Bildirimlerim</a></div></nav>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="map.js"></script>
@@ -166,7 +197,9 @@ const ST=['Alındı','Ekip yolda','Çözüldü'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const low=s=>s.toLocaleLowerCase('tr');
-const reports=new Map();let db=null,afet=false,draft=null,open=null,tt,fix=null,media=[];
+const reports=new Map();let db=null,afet=false,draft=null,open=null,tt,fix=null,media=[],mt=[],mtFor=null,ph={},nagged=false;
+let ONAY={};try{ONAY=JSON.parse(localStorage.getItem('esv-onay')||'{}')}catch(e){}
+const saveOnay=()=>{try{localStorage.setItem('esv-onay',JSON.stringify(ONAY))}catch(e){}};
 const inCity=(X,Y)=>X>900&&X<2700&&Y>-1950&&Y<-350;
 let mine=[];try{mine=JSON.parse(localStorage.getItem('esv-mine')||'[]')}catch(e){}
 const saveMine=()=>{try{localStorage.setItem('esv-mine',JSON.stringify(mine))}catch(e){}};
@@ -200,9 +233,9 @@ function mapInit(id,onTap,overlay){
   m.zoom=(f,cx,cy)=>{const v=m.vb,nw=Math.min(2600,Math.max(120,v.w*f)),k=nw/v.w;cx=cx??v.x+v.w/2;cy=cy??v.y+v.h/2;m.vb={x:cx-(cx-v.x)*k,y:cy-(cy-v.y)*k,w:nw,h:v.h*k};apply()};
   const pt=e=>{const r=svg.getBoundingClientRect();return [m.vb.x+(e.clientX-r.left)/r.width*m.vb.w,m.vb.y+(e.clientY-r.top)/r.height*m.vb.h]};
   m.pt=pt;let drag=null;
-  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:{...m.vb},moved:false};svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:{...m.vb},moved:false,t:e.target};svg.setPointerCapture(e.pointerId)});
   svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>10)drag.moved=true;if(!drag.moved)return;const r=svg.getBoundingClientRect();m.vb={...m.vb,x:drag.vb.x-dx/r.width*m.vb.w,y:drag.vb.y-dy/r.height*m.vb.h};apply()});
-  svg.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved)onTap(e,pt(e))});
+  svg.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved)onTap({target:d.t,clientX:e.clientX,clientY:e.clientY},pt(e))});
   svg.addEventListener('wheel',e=>{e.preventDefault();const[p,q]=pt(e);m.zoom(e.deltaY>0?1.2:1/1.2,p,q)},{passive:false});
   const ro=new ResizeObserver(()=>{const r=svg.getBoundingClientRect();if(!r.width)return;const cy=m.vb.y+m.vb.h/2;m.vb.h=m.vb.w*(id==='bigmap'?Math.min(1.25,Math.max(.75,innerHeight*.62/r.width)):(draft&&draft.picking?1.05:.72));m.vb.y=cy-m.vb.h/2;apply()});ro.observe(svg);
   apply();return m;
@@ -225,12 +258,26 @@ const big=mapInit('bigmap',e=>{const g=e.target.closest('.mk');open=g?g.dataset.
   return (fix?me(fix,s):'')+[...done,...act].map(r=>marker(r,s)).join('');
 });
 function renderSheet(){
-  const r=reports.get(open);if(!r||location.hash!=='#harita'){$('#sheet').innerHTML='';return}
-  const si=ST.indexOf(r.status),me=mine.includes(r.id);
-  $('#sheet').innerHTML=`<div class="card sheet"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><span class="pill" style="background:${r.status==='Çözüldü'?'var(--ok)':UC[r.urgency]}">${esc(r.status==='Çözüldü'?'Çözüldü':r.urgency)}</span> <span class="small">${esc(r.adres||r.mahalle||'')}</span><h3 style="font-size:22px;margin-top:6px">${esc(r.title)}</h3></div><button id="shx" aria-label="Kapat">✕</button></div>
-  ${r.adresNotu?`<div class="small" style="margin-top:6px">Not: ${esc(r.adresNotu)}</div>`:''}${gallery(r)}<div class="small" style="margin-top:6px">${r.count} kişi bildirdi · ${esc(r.unit)}</div>
+  const r=reports.get(open);if(!r||(location.hash!=='#harita'&&!matchMedia('(min-width:1000px)').matches)){$('#sheet').innerHTML='';return}
+  if(mtFor!==r.id){mt.forEach(m=>URL.revokeObjectURL(m.url));mt=[];mtFor=r.id}
+  const si=ST.indexOf(r.status),me=mine.includes(r.id),done=r.status==='Çözüldü';
+  const when=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+  const notes=(r.notes||[]).slice().reverse().slice(0,5);
+  $('#sheet').innerHTML=`<div class="card sheet" role="dialog" aria-label="Sorun detayı"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><span class="pill" style="background:${done?'var(--ok)':UC[r.urgency]}">${esc(done?'Çözüldü':r.urgency)}</span>${flags(r)} <span class="small">${esc(r.cat||'')}</span><h3 style="font-size:22px;margin-top:6px">${esc(r.title)}</h3></div><button id="shx" aria-label="Kapat">✕</button></div>
+  <dl class="dl">
+   <dt>Adres</dt><dd>${esc(r.adres||(r.mahalle?r.mahalle+' Mah.':'')||'')}</dd>
+   ${r.adresNotu?`<dt>Yer notu</dt><dd>${esc(r.adresNotu)}</dd>`:''}
+   <dt>Bildiren</dt><dd>${r.count||1} kişi</dd>
+   <dt>İlk bildirim</dt><dd>${esc(when(r.created))}</dd>
+   <dt>Birim</dt><dd>${esc(r.unit||'')}</dd>
+  </dl>
   <div class="steps">${ST.map((s,i)=>`<span class="${i<=si?'on':''}"></span>`).join('')}</div><div class="slab">${ST.map((s,i)=>`<span>${i<=si?'<b>'+s+'</b>':s}</span>`).join('')}</div>
-  ${r.status!=='Çözüldü'?`<div class="row"><button class="pri" id="metoo" ${me?'disabled':''}>${me?'Senin sesin de burada':'Ben de gördüm (+1)'}</button></div>`:''}</div>`;
+  ${gallery(r)}
+  ${notes.length?`<h4 style="margin:14px 0 6px">Vatandaşlar ne diyor</h4><div class="nlist">${notes.map(n=>`<p>${esc(n.text)}<br><span class="small">${esc(when(n.t))}</span></p>`).join('')}</div>`:''}
+  ${done?confirmBox(r):''}
+  ${!done?`<div class="mt"><div class="mthead"><label class="addm" for="mtfile"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>Fotoğraf / video ekle</label><span class="small">isteğe bağlı</span></div><input type="file" id="mtfile" accept="image/*,video/*" multiple hidden>
+  <div class="thumbs">${mt.map((m,i)=>`<div class="th">${m.type==='foto'?`<img src="${m.url}" alt="Eklenen fotoğraf ${i+1}">`:`<video src="${m.url}" muted playsinline></video><span class="vt">Video</span>`}<button class="rm" data-mtrm="${i}" aria-label="Kaldır">✕</button></div>`).join('')}</div>
+  <div class="row"><button class="pri" id="metoo" ${me&&!mt.length?'disabled':''}>${me?(mt.length?'Fotoğrafları ekle':'Senin sesin de burada'):(mt.length?'Ben de gördüm (+1) ve fotoğrafı ekle':'Ben de gördüm (+1)')}</button></div></div>`:''}</div>`;
 }
 
 /* ---------- bildir ---------- */
@@ -287,12 +334,21 @@ function useFix(f){
     else{fix={X,Y,acc:f.acc};Object.assign(draft,{X,Y,src:'gps',acc:f.acc,mahalle:nearest(X,Y),gpsFail:0});draft.locMsg=null;focusMini(X,Y);big.apply()}}
   renderDraft();
 }
-function adrHTML(X,Y){if(X==null){if(!draft||draft.X==null)return '';X=draft.X;Y=draft.Y}const a=addr(X,Y);return `<strong>${esc(a.line1)}</strong><br><span class="small">${esc(a.line2)}</span>`}
+function adrHTML(X,Y){
+  if(X!=null){const a=addr(X,Y);return `<strong>${esc(a.line1)}</strong><br><span class="small">${esc(a.line2)}</span>`}
+  if(!draft)return '';
+  const auto=draft.X!=null?addr(draft.X,draft.Y):null,val=draft.adrEdited?(draft.adresEl||''):(auto?auto.line1:'');
+  return `<label for="adrin" class="small" style="font-weight:600">Adres</label>
+  <textarea id="adrin" class="adrin" rows="2" maxlength="160" autocomplete="street-address" placeholder="Mahalle, cadde/sokak, apartman, kapı no">${esc(val)}</textarea>
+  <div class="small adrhelp">${draft.adrEdited?`Kendi yazdığın adres kaydedilecek.${auto?' <button class="lnk" id="adrauto">Otomatik adrese dön</button>':''}`:(auto?'Otomatik bulundu, istersen düzelt ya da kapı numarası ekle.':'Haritada işaretle ya da adresi kendin yaz.')}${auto?`<br>${esc(auto.line2)}`:''}</div>`;
+}
+function effAddr(){if(!draft)return '';if(draft.adrEdited&&(draft.adresEl||'').trim())return draft.adresEl.trim();return draft.X!=null?addr(draft.X,draft.Y).line1:''}
 function setPick(X,Y){if(!draft)return;Object.assign(draft,{X,Y,src:'harita',acc:null,picking:false,mahalle:nearest(X,Y)});renderDraft();toast('Konum işaretlendi: '+addr(X,Y).line1)}
 function locText(){
   if(draft.picking)return 'Haritayı kaydırıp nişangâhı sorunun yerine getir, sonra Burayı seç. Ya da doğrudan haritaya dokun.';
   if(draft.src==='gps')return `Konum telefonundan alındı (±${draft.acc} m). Yanlışsa haritada düzelt.`;
   if(draft.src==='harita')return 'Konumu haritada sen işaretledin. Değiştirmek için tekrar dokunabilirsin.';
+  if(draft.src==='adres')return 'Yer, yazdığın adresteki mahalleden tahmin edildi. Haritada düzeltebilirsin.';
   return draft.locMsg||(draft.X==null?'Sorunun olduğu yere haritada dokun.':'Yer mahalleden tahmin edildi, haritada düzeltebilirsin.');
 }
 function focusMini(X,Y){if(!mini)return;const w=420;mini.vb={x:X-w/2,y:Y-mini.vb.h*w/mini.vb.w/2,w,h:mini.vb.h*w/mini.vb.w};mini.apply()}
@@ -300,39 +356,73 @@ function me(f,s){const r=Math.max(f.acc/4.45,6*s);return `<g pointer-events="non
 /* fotoğraf / video */
 const MAXF=4,MAXV=30*1024*1024;
 function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);res(file)};im.src=u})}
-async function addFiles(list){
+async function addFiles(list,arr=media,after=renderThumbs){
   for(const f of list){
-    if(media.length>=MAXF){toast('En fazla 4 dosya ekleyebilirsin');break}
+    if(arr.length>=MAXF){toast('En fazla 4 dosya ekleyebilirsin');break}
     const vid=f.type.startsWith('video/'),img=f.type.startsWith('image/');
     if(!vid&&!img){toast('Yalnızca fotoğraf ya da video eklenebilir');continue}
     if(vid&&f.size>MAXV){toast('Video 30 MB\'tan büyük, daha kısa bir video seç');continue}
     const blob=img?await shrink(f):f;
-    media.push({type:img?'foto':'video',blob,url:URL.createObjectURL(blob)});
+    arr.push({type:img?'foto':'video',blob,url:URL.createObjectURL(blob)});
   }
-  renderThumbs();
+  after();
 }
 function renderThumbs(){$('#thumbs').innerHTML=media.map((m,i)=>`<div class="th">${m.type==='foto'?`<img src="${m.url}" alt="Eklenen fotoğraf ${i+1}">`:`<video src="${m.url}" muted playsinline></video><span class="vt">Video</span>`}<button class="rm" data-rm="${i}" aria-label="Kaldır">✕</button></div>`).join('')}
 function clearMedia(revoke){if(revoke)media.forEach(m=>URL.revokeObjectURL(m.url));media=[];renderThumbs()}
-async function uploadMedia(prog){
-  if(!media.length)return [];
-  if(!db)return media.map(m=>({url:m.url,tur:m.type}));
+async function uploadMedia(prog,list=media){
+  if(!list.length)return [];
+  if(!db)return list.map(m=>({url:m.url,tur:m.type}));
   let as=null;try{as=await claude.use('assets')}catch(e){}
   if(!as){toast('Bu görünümde dosya yüklenemiyor, bildirim medyasız gönderiliyor');return []}
   const out=[];
-  for(let i=0;i<media.length;i++){
-    prog(`Yükleniyor ${i+1}/${media.length}…`);
-    try{const a=await as.upload(media[i].blob);out.push({id:a.id,url:'/_blob/'+a.id,tur:media[i].type})}
+  for(let i=0;i<list.length;i++){
+    prog(`Yükleniyor ${i+1}/${list.length}…`);
+    try{const a=await as.upload(list[i].blob);out.push({id:a.id,url:'/_blob/'+a.id,tur:list[i].type})}
     catch(e){toast((e&&e.message)||'Dosya yüklenemedi');return null}
   }
   return out;
 }
 const okUrl=u=>typeof u==='string'&&(u.startsWith('/_blob/')||u.startsWith('blob:'));
-function gallery(r){const m=(r.medya||[]).filter(x=>okUrl(x.url));if(!m.length)return '';return `<div class="gal">${m.map(x=>x.tur==='video'?`<video src="${esc(x.url)}" controls playsinline preload="metadata"></video>`:`<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="Bildirim fotoğrafı" loading="lazy"></a>`).join('')}</div>`}
+function gallery(r){
+  const m=(r.medya||[]).filter(x=>okUrl(x.url));if(!m.length)return '';
+  const one=x=>x.tur==='video'?`<video src="${esc(x.url)}" controls playsinline preload="metadata"></video>`:`<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="Bildirim fotoğrafı" loading="lazy"></a>`;
+  const after=m.filter(x=>x.asama==='sonra'),before=m.filter(x=>x.asama!=='sonra');
+  if(!after.length)return `<div class="gal">${m.map(one).join('')}</div>`;
+  return `<div class="ba"><div><div class="small"><b>Önce</b></div><div class="gal g2">${before.map(one).join('')||'<span class="small">Fotoğraf yok</span>'}</div></div><div><div class="small"><b>Sonra</b></div><div class="gal g2">${after.map(one).join('')}</div></div></div>`;
+}
+
+/* "Gerçekten çözüldü mü?" onayı */
+function flags(r){return (r.dogrulandi?` <span class="pill" style="background:var(--ok)">Vatandaş onayladı</span>`:'')+(r.itiraz&&r.status!=='Çözüldü'?` <span class="pill" style="background:var(--k)">Yeniden açıldı</span>`:'')}
+function okKey(r){const h=(r.hist||[]).filter(x=>x.s==='Çözüldü');return r.id+':'+(h.length?h[h.length-1].t:'0')}
+function confirmBox(r){
+  const a=ONAY[okKey(r)];
+  if(a)return `<div class="cf done"><b>${a==='evet'?'Teşekkürler, çözüldüğünü onayladın.':'Teşekkürler, sorunun sürdüğünü bildirdin. Kayıt yeniden açıldı.'}</b></div>`;
+  const p=ph[r.id]||[];
+  return `<div class="cf"><b>Belediye bu sorunu çözüldü olarak işaretledi. Gerçekten çözüldü mü?</b>
+  <div class="mthead" style="margin-top:10px"><label class="addm" for="cf-${esc(r.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>Şu anki hâlinin fotoğrafı</label><span class="small">isteğe bağlı</span></div>
+  <input type="file" id="cf-${esc(r.id)}" data-cf="${esc(r.id)}" accept="image/*,video/*" multiple hidden>
+  <div class="thumbs">${p.map((m,i)=>`<div class="th">${m.type==='foto'?`<img src="${m.url}" alt="Sonra fotoğrafı ${i+1}">`:`<video src="${m.url}" muted playsinline></video><span class="vt">Video</span>`}<button class="rm" data-cfrm="${esc(r.id)}" data-i="${i}" aria-label="Kaldır">✕</button></div>`).join('')}</div>
+  <div class="row"><button class="yes" data-ok="${esc(r.id)}" data-ans="evet">Evet, çözüldü</button><button class="no" data-ok="${esc(r.id)}" data-ans="hayir">Hayır, hâlâ duruyor</button></div></div>`;
+}
+async function answer(id,ans,btn){
+  const n=reports.get(id);if(!n||ONAY[okKey(n)])return;const key=okKey(n);
+  btn.closest('.row').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const up=await uploadMedia(t=>{btn.textContent=t},ph[id]||[]);if(up===null){render();return}
+  const t=Date.now(),on=n.onay||{evet:0,hayir:0};
+  const r={...n,medya:[...(n.medya||[]),...up.map(m=>({...m,asama:'sonra'}))].slice(-16),onay:{evet:(on.evet||0)+(ans==='evet'?1:0),hayir:(on.hayir||0)+(ans==='hayir'?1:0)}};
+  if(ans==='evet'){r.dogrulandi=true;r.hist=[...(n.hist||[]),{s:'Vatandaş onayladı',t}]}
+  else{r.status='Alındı';r.dogrulandi=false;r.itiraz=(n.itiraz||0)+1;r.hist=[...(n.hist||[]),{s:'Vatandaş itiraz etti: çözülmemiş',t}];r.notes=[...(n.notes||[]),{t,text:'Çözülmemiş, sorun hâlâ duruyor'+(up.length?' (güncel fotoğraf ekledi)':'')}].slice(-30)}
+  ONAY[key]=ans;saveOnay();ph[id]=[];
+  await save(r);
+  toast(ans==='evet'?'Teşekkürler, çözüm onaylandı':'Teşekkürler, sorun yeniden açıldı ve belediyeye tekrar düştü');
+  render();
+}
+function pendingCount(){return mine.filter(id=>{const r=reports.get(id);return r&&r.status==='Çözüldü'&&!ONAY[okKey(r)]}).length}
 
 let mini;
 function renderDraft(){
   const a=$('#ai');if(!draft){a.innerHTML='';mini=null;return}
-  a.innerHTML=`<div class="card"><strong>Yapay zekâ şöyle anladı</strong><dl><dt>Sorun</dt><dd>${esc(draft.cat)}</dd><dt>Başlık</dt><dd>${esc(draft.title)}</dd><dt>Aciliyet</dt><dd><span class="pill" style="background:${UC[draft.urgency]}">${esc(draft.urgency)}</span></dd><dt>Birim</dt><dd>${esc(draft.unit)}</dd><dt>Adres</dt><dd id="dyer">${draft.X!=null?esc(addr(draft.X,draft.Y).line1):'Haritada işaretle'}</dd></dl>
+  a.innerHTML=`<div class="card"><strong>Yapay zekâ şöyle anladı</strong><dl><dt>Sorun</dt><dd>${esc(draft.cat)}</dd><dt>Başlık</dt><dd>${esc(draft.title)}</dd><dt>Aciliyet</dt><dd><span class="pill" style="background:${UC[draft.urgency]}">${esc(draft.urgency)}</span></dd><dt>Birim</dt><dd>${esc(draft.unit)}</dd><dt>Adres</dt><dd id="dyer">${esc(effAddr()||'Haritada işaretle ya da yaz')}</dd></dl>
   ${draft.life?`<div class="warn">Hayati tehlike varsa önce 112'yi ara. Bu uygulama 112'nin yerine geçmez.</div>`:''}
   <div class="small" id="locmsg" style="margin:12px 0 8px">${esc(locText())}</div>
   <div class="adr" id="adr">${adrHTML()}</div>
@@ -346,25 +436,32 @@ function renderDraft(){
 }
 function findNear(cat,X,Y){return [...reports.values()].find(r=>{if(r.status==='Çözüldü'||r.cat!==cat)return false;const[a,b]=rXY(r);return Math.hypot(a-X,b-Y)<34})}
 async function send(){
-  if(draft.X==null){toast('Haritada sorunun yerine dokun');return}
+  if(draft.X==null){const t=low(draft.adresEl||''),p=PL.find(p=>t.includes(low(p.n).split(' ')[0]));
+    if(p){Object.assign(draft,{X:p.X,Y:p.Y,src:'adres',mahalle:p.n})}else{toast('Haritada sorunun yerine dokun ya da adrese mahalle adını yaz');return}}
   const sb=$('#send');sb.disabled=true;
   const up=await uploadMedia(t=>{sb.textContent=t});sb.disabled=false;sb.textContent='Gönder';if(up===null)return;
-  const now=Date.now(),[lat,lon]=toLL(draft.X,draft.Y),en=(draft.note||'').trim(),note={t:now,text:draft.text+(en?' | Yer notu: '+en:'')};
+  const now=Date.now(),[lat,lon]=toLL(draft.X,draft.Y),en=(draft.note||'').trim(),note={t:now,text:draft.text+(draft.adrEdited&&(draft.adresEl||'').trim()?' | Adres: '+draft.adresEl.trim():'')+(en?' | Yer notu: '+en:'')};
   const near=findNear(draft.cat,draft.X,draft.Y);let r,msg;
   if(near){
     r={...near,count:(near.count||1)+1,notes:[...(near.notes||[]),note].slice(-30),medya:[...(near.medya||[]),...up].slice(-12),urgency:URG.indexOf(draft.urgency)<URG.indexOf(near.urgency)?draft.urgency:near.urgency};
     msg=`Bu sorun zaten bildirilmiş. Senin sesin de eklendi: artık ${r.count} kişi.`;
   }else{
-    r={id:'r'+now.toString(36)+Math.random().toString(36).slice(2,6),cat:draft.cat,title:draft.title,mahalle:draft.mahalle||nearest(draft.X,draft.Y),lat:+lat.toFixed(6),lon:+lon.toFixed(6),urgency:draft.urgency,unit:draft.unit,aiUnit:draft.unit,why:draft.why,life:draft.life,locSrc:draft.src||'harita',adres:addr(draft.X,draft.Y).line1,adresNotu:(draft.note||'').trim(),medya:up,locAcc:draft.acc??null,count:1,status:'Alındı',created:now,notes:[note],hist:[{s:'Alındı',t:now}]};
+    r={id:'r'+now.toString(36)+Math.random().toString(36).slice(2,6),cat:draft.cat,title:draft.title,mahalle:draft.mahalle||nearest(draft.X,draft.Y),lat:+lat.toFixed(6),lon:+lon.toFixed(6),urgency:draft.urgency,unit:draft.unit,aiUnit:draft.unit,why:draft.why,life:draft.life,locSrc:draft.src||'harita',adres:effAddr(),adresKaynak:draft.adrEdited&&(draft.adresEl||'').trim()?'elle':'otomatik',adresNotu:(draft.note||'').trim(),medya:up,locAcc:draft.acc??null,count:1,status:'Alındı',created:now,notes:[note],hist:[{s:'Alındı',t:now}]};
     msg='Bildirimin alındı. Durumunu Bildirimlerim sekmesinden takip edebilirsin.';
   }
   if(!mine.includes(r.id)){mine.unshift(r.id);saveMine()}
   draft=null;$('#txt').value='';clearMedia(!!db);renderDraft();await save(r);toast(msg);location.hash='#bildirimlerim';
 }
 async function metoo(){
-  const n=reports.get(open);if(!n||mine.includes(n.id))return;
-  const r={...n,count:(n.count||1)+1,notes:[...(n.notes||[]),{t:Date.now(),text:'Ben de gördüm'}].slice(-30)};
-  mine.unshift(r.id);saveMine();await save(r);toast(`Teşekkürler, artık ${r.count} kişi bu sorunu bildirdi`);
+  const n=reports.get(open);if(!n)return;const me=mine.includes(n.id);if(me&&!mt.length)return;
+  const b=$('#metoo');b.disabled=true;
+  const up=await uploadMedia(t=>{b.textContent=t},mt);if(up===null){b.disabled=false;b.textContent='Tekrar dene';return}
+  const r={...n,medya:[...(n.medya||[]),...up].slice(-12)};
+  if(!me){r.count=(n.count||1)+1;r.notes=[...(n.notes||[]),{t:Date.now(),text:'Ben de gördüm'+(up.length?' (fotoğraf ekledi)':'')}].slice(-30);mine.unshift(r.id);saveMine()}
+  else r.notes=[...(n.notes||[]),{t:Date.now(),text:'Fotoğraf eklendi'}].slice(-30);
+  mt=[];await save(r);
+  toast(!me?`Teşekkürler, artık ${r.count} kişi bu sorunu bildirdi`+(up.length?', fotoğrafın eklendi':''):'Fotoğrafın eklendi');
+  renderSheet();
 }
 async function save(r){
   r.updated=Date.now();
@@ -375,7 +472,7 @@ async function save(r){
 /* ---------- bildirimlerim ---------- */
 function renderMine(){
   const list=mine.map(id=>reports.get(id)).filter(Boolean);
-  $('#mine').innerHTML=list.length?list.map(r=>{const si=ST.indexOf(r.status);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><strong style="font-size:17px">${esc(r.title)}</strong><span class="pill" style="background:${r.status==='Çözüldü'?'var(--ok)':UC[r.urgency]}">${esc(r.status)}</span></div><div class="small">${esc(r.adres||r.mahalle||'')} · ${esc(r.unit)} · ${r.count>1?r.count+' kişi bildirdi':'ilk bildiren sensin'}</div>${r.adresNotu?`<div class="small">Not: ${esc(r.adresNotu)}</div>`:''}${gallery(r)}<div class="steps">${ST.map((s,i)=>`<span class="${i<=si?'on':''}"></span>`).join('')}</div><div class="slab">${ST.map((s,i)=>`<span>${i<=si?'<b>'+s+'</b>':s}</span>`).join('')}</div></div>`}).join(''):`<div class="card"><strong>Henüz bildirimin yok.</strong><p class="small" style="margin:6px 0 0">Gönderdiğin sorunlar burada Alındı → Ekip yolda → Çözüldü olarak ilerler.</p></div>`;
+  $('#mine').innerHTML=list.length?list.map(r=>{const si=ST.indexOf(r.status);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><strong style="font-size:17px">${esc(r.title)}</strong><span class="pill" style="background:${r.status==='Çözüldü'?'var(--ok)':UC[r.urgency]}">${esc(r.status)}</span></div>${flags(r)?`<div style="margin-top:4px">${flags(r)}</div>`:''}<div class="small">${esc(r.adres||r.mahalle||'')} · ${esc(r.unit)} · ${r.count>1?r.count+' kişi bildirdi':'ilk bildiren sensin'}</div>${r.adresNotu?`<div class="small">Not: ${esc(r.adresNotu)}</div>`:''}${gallery(r)}<div class="steps">${ST.map((s,i)=>`<span class="${i<=si?'on':''}"></span>`).join('')}</div><div class="slab">${ST.map((s,i)=>`<span>${i<=si?'<b>'+s+'</b>':s}</span>`).join('')}</div>${r.status==='Çözüldü'?confirmBox(r):''}</div>`}).join(''):`<div class="card"><strong>Henüz bildirimin yok.</strong><p class="small" style="margin:6px 0 0">Gönderdiğin sorunlar burada Alındı → Ekip yolda → Çözüldü olarak ilerler.</p></div>`;
 }
 
 /* ---------- genel ---------- */
@@ -385,17 +482,26 @@ function render(){
   $('#mhead').textContent=act.length?`${act.length} açık sorun, ${act.reduce((a,r)=>a+(r.count||1),0)} kişi bildirdi`:'Şehirde açık sorun yok';
   $('#legend').innerHTML=URG.map(u=>`<span class="pill" style="background:${UC[u]}">${u}</span>`).join('')+`<span class="pill" style="background:var(--ok)">Çözüldü</span>`;
   big.apply();renderSheet();renderMine();
+  const pc=pendingCount(),nb=$('#n-bildirimlerim');nb.innerHTML='Bildirimlerim'+(pc?` <span class="badge" aria-label="${pc} onay bekliyor">${pc}</span>`:'');
+  if(pc&&!nagged&&location.hash!=='#bildirimlerim'){nagged=true;toast(`${pc} bildirimin çözüldü olarak işaretlendi. Bildirimlerim'den onaylar mısın?`)}
 }
 function route(){
-  const v=['#bildir','#harita','#bildirimlerim'].includes(location.hash)?location.hash.slice(1):'bildir';
+  const wide=matchMedia('(min-width:1000px)').matches;let v=['#bildir','#harita','#bildirimlerim'].includes(location.hash)?location.hash.slice(1):'bildir';if(wide&&v==='harita')v='bildir';
   ['bildir','harita','bildirimlerim'].forEach(n=>{document.getElementById(n).hidden=n!==v;const a=document.getElementById('n-'+n);if(n===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='harita')big.apply();renderSheet();
+  if(wide)document.getElementById('harita').hidden=false;
+  if(v==='harita'||wide)big.apply();renderSheet();
 }
+matchMedia('(min-width:1000px)').addEventListener('change',route);
 addEventListener('hashchange',route);
 
 $('#mfile').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
-document.addEventListener('input',e=>{if(e.target.id==='enote'&&draft){draft.note=e.target.value;$('#ncount').textContent=draft.note.length}});
+document.addEventListener('change',e=>{if(e.target.id==='mtfile'){addFiles([...e.target.files],mt,renderSheet);e.target.value=''}const cf=e.target.dataset&&e.target.dataset.cf;if(cf){addFiles([...e.target.files],ph[cf]||(ph[cf]=[]),render);e.target.value=''}});
+document.addEventListener('input',e=>{if(e.target.id==='enote'&&draft){draft.note=e.target.value;$('#ncount').textContent=draft.note.length}
+  if(e.target.id==='adrin'&&draft){draft.adresEl=e.target.value;if(!draft.adrEdited){draft.adrEdited=true;const h=document.querySelector('.adrhelp'),auto=draft.X!=null?addr(draft.X,draft.Y):null;if(h)h.innerHTML=`Kendi yazdığın adres kaydedilecek.${auto?' <button class="lnk" id="adrauto">Otomatik adrese dön</button><br>'+esc(auto.line2):''}`}$('#dyer').textContent=effAddr()||'Haritada işaretle ya da yaz'}});
 document.addEventListener('click',e=>{
+  const ok=e.target.closest('[data-ok]');if(ok){answer(ok.dataset.ok,ok.dataset.ans,ok);return}
+  const cr=e.target.closest('[data-cfrm]');if(cr){const l=ph[cr.dataset.cfrm]||[],m=l.splice(+cr.dataset.i,1)[0];if(m)URL.revokeObjectURL(m.url);render();return}
+  const mr=e.target.closest('[data-mtrm]');if(mr){const m=mt.splice(+mr.dataset.mtrm,1)[0];if(m)URL.revokeObjectURL(m.url);renderSheet();return}
   const rm=e.target.closest('[data-rm]');if(rm){const m=media.splice(+rm.dataset.rm,1)[0];if(m)URL.revokeObjectURL(m.url);renderThumbs();return}
   const q=e.target.closest('[data-q]');if(q){$('#txt').value=q.dataset.q;return}
   const z=e.target.closest('[data-z]');if(z){maps[z.dataset.m]?.zoom(+z.dataset.z);return}
@@ -405,6 +511,7 @@ document.addEventListener('click',e=>{
   else if(id==='cancel'){draft=null;renderDraft()}
   else if(id==='shx'){open=null;renderSheet();big.apply()}
   else if(id==='metoo')metoo();
+  else if(id==='adrauto'){draft.adrEdited=false;draft.adresEl='';renderDraft()}
   else if(id==='gpsbtn'){draft.picking=false;draft.locMsg='Konum alınıyor…';draft.src=draft.src==='gps'?'gps':null;renderDraft();locate().then(useFix)}
   else if(id==='pickbtn'){draft.picking=!draft.picking;const v=mini.vb;renderDraft();if(draft.picking&&draft.X!=null)focusMini(draft.X,draft.Y)}
   else if(id==='here'){const v=mini.vb;setPick(v.x+v.w/2,v.y+v.h/2)}
@@ -435,9 +542,15 @@ function seedLocal(){
   });
 }
 
+/* mobil uygulama (PWA): yükle butonu ve çevrimdışı önbellek */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#install').hidden=false});
+$('#install').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#install').hidden=true});
+addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('Uygulama ana ekrana eklendi')});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&typeof claude==='undefined'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 route();render();
 (async()=>{
-  if(typeof claude==='undefined'){seedLocal();$('#conn').textContent='Çevrimdışı demo · örnek veri';render();return}
+  if(typeof claude==='undefined'){seedLocal();if(!mine.includes('s6'))mine.push('s6');$('#conn').textContent='Çevrimdışı demo · örnek veri';render();return}
   claude.use('dictation').then(d=>{if(!d){$('#micinfo').textContent='Mikrofon bu görünümde yok; yazarak bildir';return}dict=d;
     d.onPartial(({text})=>{$('#txt').value=base0+text});
     d.onFinal(({text})=>{base0=(base0+text).trim()+' ';$('#txt').value=base0});
