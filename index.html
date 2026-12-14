@@ -554,7 +554,7 @@ let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#install').hidden=false});
 $('#install').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#install').hidden=true});
 addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('Uygulama ana ekrana eklendi')});
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&typeof claude==='undefined'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&typeof claude==='undefined'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||draft)return;rl=true;location.reload()})}
 route();render();
 (async()=>{
   if(typeof claude==='undefined'){seedLocal();if(!mine.includes('s6'))mine.push('s6');$('#conn').textContent='Çevrimdışı demo · örnek veri';render();return}
