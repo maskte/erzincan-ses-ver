@@ -321,17 +321,24 @@ ${imgs.length?'Ekte vatandaşın çektiği fotoğraf(lar) var; sorunu ve aciliye
 }
 /* telefon konumu (GPS) */
 function locate(){
-  return new Promise(res=>{
-    if(!navigator.geolocation)return res({err:'Bu tarayıcı konum vermiyor'});
-    try{navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),e=>res({err:e.code===1?'Konum izni yok':'Konum bulunamadı'}),{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}catch(e){res({err:'Konum izni yok'})}
-  });
+  const inClaude=typeof claude!=='undefined';
+  const once=(hi,to)=>new Promise(res=>{try{navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),e=>res({code:e.code}),{enableHighAccuracy:hi,timeout:to,maximumAge:60000})}catch(e){res({code:1})}});
+  return (async()=>{
+    if(!navigator.geolocation)return {err:'Bu tarayıcı konum vermiyor'};
+    if(!window.isSecureContext)return {err:'Konum yalnızca https adresinde çalışır'};
+    let f=await once(true,10000);
+    if(f.code===3||f.code===2)f=await once(false,15000);
+    if(f.code===1)return {err:inClaude?'Bu önizleme konuma erişemiyor (maskte.github.io sitesinde çalışır)':'Konum izni kapalı. Tarayıcı ayarlarından bu siteye konum izni ver ve tekrar dene',perm:1};
+    if(f.code===2)return {err:'Konum bulunamadı. Telefonun konum servisini (GPS) aç ve tekrar dene'};
+    if(f.code===3)return {err:'Konum zamanında alınamadı. Açık alanda tekrar dene'};
+    return f;
+  })();
 }
 function useFix(f){
   if(!draft)return;
-  if(f.err){draft.locMsg=f.err+(draft.X==null?'. Sorunun yerine haritada dokun.':'. Yer mahalleden tahmin edildi, gerekirse haritada düzelt.');draft.gpsFail=1}
+  if(f.err){draft.locMsg=f.err+(draft.X==null?'. Şimdilik sorunun yerine haritada dokun ya da adresi yaz.':'. Şimdilik yer mahalleden tahmin edildi, gerekirse haritada düzelt.');draft.gpsFail=1;toast(f.err)}
   else{const[X,Y]=toXY(f.lat,f.lon);
-    if(!inCity(X,Y)){draft.locMsg=`Konumun Erzincan merkezi dışında görünüyor (±${f.acc} m). Yeri haritada işaretle.`;draft.gpsFail=1}
-    else{fix={X,Y,acc:f.acc};Object.assign(draft,{X,Y,src:'gps',acc:f.acc,mahalle:nearest(X,Y),gpsFail:0});draft.locMsg=null;focusMini(X,Y);big.apply()}}
+    fix={X,Y,acc:f.acc};Object.assign(draft,{X,Y,src:'gps',acc:f.acc,mahalle:nearest(X,Y),gpsFail:0,outside:!inCity(X,Y)});draft.locMsg=null;if(!draft.outside)focusMini(X,Y);big.apply();toast(draft.outside?'Konumun alındı (harita yalnızca şehir merkezini gösteriyor)':`Konumun alındı (±${f.acc} m)`)}
   renderDraft();
 }
 function adrHTML(X,Y){
@@ -346,7 +353,7 @@ function effAddr(){if(!draft)return '';if(draft.adrEdited&&(draft.adresEl||'').t
 function setPick(X,Y){if(!draft)return;Object.assign(draft,{X,Y,src:'harita',acc:null,picking:false,mahalle:nearest(X,Y)});renderDraft();toast('Konum işaretlendi: '+addr(X,Y).line1)}
 function locText(){
   if(draft.picking)return 'Haritayı kaydırıp nişangâhı sorunun yerine getir, sonra Burayı seç. Ya da doğrudan haritaya dokun.';
-  if(draft.src==='gps')return `Konum telefonundan alındı (±${draft.acc} m). Yanlışsa haritada düzelt.`;
+  if(draft.src==='gps')return draft.outside?`Konum telefonundan alındı (±${draft.acc} m): ${toLL(draft.X,draft.Y).map(v=>v.toFixed(5)).join(', ')}. Bu nokta haritanın kapsadığı şehir merkezinin dışında; kayıt bu koordinatla gidecek.`:`Konum telefonundan alındı (±${draft.acc} m). Yanlışsa haritada düzelt.`;
   if(draft.src==='harita')return 'Konumu haritada sen işaretledin. Değiştirmek için tekrar dokunabilirsin.';
   if(draft.src==='adres')return 'Yer, yazdığın adresteki mahalleden tahmin edildi. Haritada düzeltebilirsin.';
   return draft.locMsg||(draft.X==null?'Sorunun olduğu yere haritada dokun.':'Yer mahalleden tahmin edildi, haritada düzeltebilirsin.');
@@ -427,7 +434,7 @@ function renderDraft(){
   <div class="small" id="locmsg" style="margin:12px 0 8px">${esc(locText())}</div>
   <div class="adr" id="adr">${adrHTML()}</div>
   ${draft.X!=null&&!draft.picking?`<div class="note"><label for="enote">Ek not <span class="small">(isteğe bağlı)</span></label><textarea id="enote" maxlength="300" placeholder="Yer tarifi ya da ek bilgi. Ör: Okulun arka kapısı, 3 numaralı apartmanın önü">${esc(draft.note||'')}</textarea><div class="small" style="text-align:end"><span id="ncount">${(draft.note||'').length}</span>/300</div></div>`:''}
-  <div class="seg" role="group" aria-label="Konum seçimi"><button id="gpsbtn" aria-pressed="${draft.src==='gps'&&!draft.picking}">Konumumu kullan</button><button id="pickbtn" aria-pressed="${!!draft.picking}">Haritada işaretle</button></div>
+  <div class="seg" role="group" aria-label="Konum seçimi"><button id="gpsbtn" aria-pressed="${draft.src==='gps'&&!draft.picking}" ${draft.locating?'disabled':''}>${draft.locating?'Konum alınıyor…':'Konumumu kullan'}</button><button id="pickbtn" aria-pressed="${!!draft.picking}">Haritada işaretle</button></div>
   <div class="mapbox ${draft.picking?'picking':''}" id="minibox"><svg id="minimap" role="img" aria-label="Konum seçme haritası"></svg><div class="cross" aria-hidden="true"></div>${draft.picking?'<button class="pri here" id="here">Burayı seç</button>':''}<div class="zb"><button data-z="0.7" data-m="minimap" aria-label="Yakınlaştır">+</button><button data-z="1.4" data-m="minimap" aria-label="Uzaklaştır">−</button></div><div class="attr">© OpenStreetMap katkıcıları</div></div>
   <div class="row"><button id="cancel">Vazgeç</button><button class="pri" id="send">Gönder</button></div></div>`;
   const keep=mini&&mini.vb;
@@ -512,7 +519,7 @@ document.addEventListener('click',e=>{
   else if(id==='shx'){open=null;renderSheet();big.apply()}
   else if(id==='metoo')metoo();
   else if(id==='adrauto'){draft.adrEdited=false;draft.adresEl='';renderDraft()}
-  else if(id==='gpsbtn'){draft.picking=false;draft.locMsg='Konum alınıyor…';draft.src=draft.src==='gps'?'gps':null;renderDraft();locate().then(useFix)}
+  else if(id==='gpsbtn'){draft.picking=false;draft.locMsg='Konum alınıyor…';draft.locating=true;renderDraft();locate().then(f=>{draft&&(draft.locating=false);useFix(f)})}
   else if(id==='pickbtn'){draft.picking=!draft.picking;const v=mini.vb;renderDraft();if(draft.picking&&draft.X!=null)focusMini(draft.X,draft.Y)}
   else if(id==='here'){const v=mini.vb;setPick(v.x+v.w/2,v.y+v.h/2)}
 });
